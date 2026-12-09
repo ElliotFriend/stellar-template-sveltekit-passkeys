@@ -19,7 +19,6 @@ export default defineConfig({
             // environment, switch out the adapter. See
             // https://svelte.dev/docs/kit/adapters for more information.
             adapter: adapter(),
-            inspector: true,
         }),
     ],
 });
