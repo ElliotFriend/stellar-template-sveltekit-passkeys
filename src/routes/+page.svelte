@@ -24,7 +24,7 @@
                 <code class="code">data</code> prop
             </li>
             <li>
-                <code class="code">/src/lib/smartAccountClient.ts</code> - the
+                <code class="code">/src/lib/stellar/smartAccountClient.ts</code> - the
                 <a
                     class="anchor"
                     href="https://github.com/stellar/smart-account-kit"

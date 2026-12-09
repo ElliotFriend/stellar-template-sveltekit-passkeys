@@ -58,8 +58,11 @@ The frontend files are found in the `/src` directory. There are server-only API
 routes located in the `/src/routes/api` directory. Components and utilities are
 included in the `/src/lib` directory.
 
-- `src/lib/smartAccountClient.ts` wires up Smart Account Kit and exposes the
-  `account`, plus a `getNativeBalance` helper.
+- `src/lib/stellar/smartAccountClient.ts` wires up Smart Account Kit and
+  exposes the `account`, plus a `getNativeBalance` helper.
+- `src/lib/stellar/rpc.ts` exposes the Stellar RPC server, kept separate so
+  server-only code can read from the network without loading Smart Account
+  Kit.
 - `src/lib/state/UserState.svelte.ts` tracks the connected contract address as
   reactive state, fed by the kit's own events.
 - `src/lib/components/ConnectButtons/` holds the signup, login, and logout

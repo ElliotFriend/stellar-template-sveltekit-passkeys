@@ -1,4 +1,4 @@
-import { account } from '#lib/smartAccountClient.js';
+import { account } from '#lib/stellar/smartAccountClient.js';
 
 /**
  * A tiny piece of reactive state tracking the connected smart account. The kit

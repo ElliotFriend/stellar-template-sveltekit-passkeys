@@ -6,7 +6,7 @@
  page in the `/src/routes/+layout.svelte` file.
 
  Each button lives in its own file alongside this one. They all talk to the
- `account` exported from `#lib/smartAccountClient.js`, and read the connected
+ `account` exported from `#lib/stellar/smartAccountClient.js`, and read the connected
  contract address from the `wallet` state in `#lib/state/UserState.svelte.js`.
 -->
 
@@ -14,7 +14,7 @@
     import { onMount } from 'svelte';
 
     import { wallet } from '#lib/state/UserState.svelte.js';
-    import { account } from '#lib/smartAccountClient.js';
+    import { account } from '#lib/stellar/smartAccountClient.js';
 
     import Signup from './Signup.svelte';
     import Login from './Login.svelte';

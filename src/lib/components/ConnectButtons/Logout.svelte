@@ -8,7 +8,7 @@
 <script lang="ts">
     import LogOut from '@lucide/svelte/icons/log-out';
 
-    import { account } from '#lib/smartAccountClient.js';
+    import { account } from '#lib/stellar/smartAccountClient.js';
     import { toaster } from '#lib/toaster.js';
 
     async function logout() {

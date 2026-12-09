@@ -10,7 +10,7 @@
     import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 
     import { toaster } from '#lib/toaster.js';
-    import { account, userDismissedPasskey } from '#lib/smartAccountClient.js';
+    import { account, userDismissedPasskey } from '#lib/stellar/smartAccountClient.js';
     import { wallet } from '#lib/state/UserState.svelte.js';
     import { PUBLIC_NATIVE_TOKEN_CONTRACT } from '$app/env/public';
 

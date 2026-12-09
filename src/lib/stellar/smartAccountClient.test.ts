@@ -2,7 +2,7 @@
 // these are easy to test without a browser, a passkey, or the network. Run
 // them with `pnpm test:unit`.
 import { describe, it, expect } from 'vitest';
-import { userDismissedPasskey } from '#lib/smartAccountClient.ts';
+import { userDismissedPasskey } from '#lib/stellar/smartAccountClient.ts';
 
 describe('userDismissedPasskey', () => {
     it('recognizes a dismissed passkey prompt', () => {
