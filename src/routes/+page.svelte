@@ -17,9 +17,9 @@
             </li>
             <li>
                 <code class="code">/src/routes/+page.ts</code> - a
-                <a class="anchor" href="https://svelte.dev/docs/kit/load#Page-data" target="_blank"
-                    >load function</a
-                >
+                <a class="anchor" href="https://svelte.dev/docs/kit/load#Page-data" target="_blank">
+                    load function
+                </a>
                 that is run when this page is requested, returning its data to this page's
                 <code class="code">data</code> prop
             </li>
@@ -28,8 +28,10 @@
                 <a
                     class="anchor"
                     href="https://github.com/stellar/smart-account-kit"
-                    target="_blank">Smart Account Kit</a
-                > client the signup/login buttons talk to
+                    target="_blank"
+                >
+                    Smart Account Kit
+                </a> client the signup/login buttons talk to
             </li>
             <li>
                 <code class="code">/src/routes/api/send/+server.ts</code> - a server route that forwards
