@@ -45,12 +45,24 @@ with this template is located in the `/contracts/hello_world` directory. It does
 almost nothing on purpose. Replace it with your own.
 
 The contract is also used to generate "bindings" that can be imported and used
-in the frontend code. The bindings are written to the `/packages/hello_world`
+in the frontend code. The bindings are written to the `/packages/hello-world`
 directory as a pnpm workspace package. They're auto-generated each time the
 `initialize.js` script is run (`pnpm run setup`), so the generated bindings are
 always up-to-date with the deployed smart contract. The compiled output
 (`packages/*/dist`) is _not_ committed; `pnpm install` builds it via the
 package's `prepare` script.
+
+The bindings are generated with the JavaScript Stellar SDK's `stellar-js
+generate` command, and then lightly tweaked by hand. If you regenerate them,
+make these changes again before you commit:
+
+- In `package.json`, set `typescript` to `^6.0.3` (matching the rest of the
+  repo), and remove the unused `buffer` dependency.
+- In `tsconfig.json`, add `"rootDir": "./src"`, which TypeScript 6 requires.
+- If the generator wrote a `src/types.ts`, remove its unused `Address` import.
+
+Prettier and ESLint both skip the `packages/` directory, so the generated code
+doesn't need reformatting.
 
 ### Frontend
 

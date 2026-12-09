@@ -129,13 +129,19 @@ function deployAll() {
 
 /**
  * Generate a contract bindings package for the specified contract address,
- * outputs to a directory based on the alias.
- * @param {{alias: string, id: string}} contract the contract to generate bindings for
+ * using the JavaScript Stellar SDK's `stellar-js generate` command.
+ * @param {{ alias: string, id: string }} contract the contract to generate bindings for
+ * @returns {{ alias: string, id: string, packageName: string }} the contract,
+ * along with the name of its bindings package
  */
-function bind({ alias, id }) {
-    const packageDir = `${dirname}/packages/${alias}`;
+function bind(contract) {
+    // The SDK's generator names the package after the contract in kebab-case
+    // (`hello_world` becomes `hello-world`), so its directory follows suit.
+    const packageDir = `${dirname}/packages/${contract.alias.replaceAll('_', '-')}`;
 
-    exe(`stellar contract bindings typescript --id ${id} --output-dir ${packageDir} --overwrite`);
+    exe(
+        `pnpm exec stellar-js generate --contract-id ${contract.id} --rpc-url ${process.env.STELLAR_RPC_URL} --network-passphrase "${process.env.STELLAR_NETWORK_PASSPHRASE}" --contract-name ${contract.alias} --output-dir ${packageDir} --overwrite`,
+    );
 
     // The generated package.json only defines `build`. Adding `prepare` gets
     // the bindings compiled on a clean `pnpm install`, so `dist/` never has to
@@ -148,41 +154,33 @@ function bind({ alias, id }) {
     manifest.scripts = { ...manifest.scripts, prepare: 'tsc' };
     writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 4)}\n`);
 
-    // Since the bindings are compiled on install, the compiled output doesn't
-    // belong in version control either.
-    const ignorePath = `${packageDir}/.gitignore`;
-    const ignored = readFileSync(ignorePath, 'utf8');
-    if (!ignored.split('\n').includes('dist/')) {
-        writeFileSync(ignorePath, `${ignored.trimEnd()}\ndist/\n`);
-    }
-
-    // The CLI writes a standalone package, but inside a workspace the root
-    // lockfile is the only one that matters.
-    rmSync(`${packageDir}/pnpm-lock.yaml`, { force: true });
+    return { ...contract, packageName: manifest.name };
 }
 
 /**
  * Iterate through all deployed contracts and run the `bind()` function for
  * each one.
  * @param {{ alias: string, id: string }[]} contracts the deployed contracts
+ * @returns {{ alias: string, id: string, packageName: string }[]} the contracts,
+ * along with the names of their bindings packages
  */
 function bindAll(contracts) {
-    contracts.forEach(bind);
+    return contracts.map(bind);
 }
 
 /**
  * Create a library file importing the bindings package(s) for use in frontend
  * code.
- * @param {{ alias: string }} contract the contract address to create a library for
+ * @param {{ packageName: string }} contract the contract to create a library for
  */
-function importContract({ alias }) {
+function importContract({ packageName }) {
     // make sure a directory is ready to store our deployed library file
     const outputDir = `${dirname}/src/lib/contracts/`;
     mkdirSync(outputDir, { recursive: true });
 
     // the required imports/exports for the library
     const importContent =
-        `import { Client, networks } from '${alias}';\n` +
+        `import { Client, networks } from '${packageName}';\n` +
         `import { PUBLIC_STELLAR_RPC_URL } from '$app/env/public';\n\n` +
         `export default new Client({\n` +
         `    ...networks.${process.env.STELLAR_NETWORK},\n` +
@@ -190,17 +188,17 @@ function importContract({ alias }) {
         `});\n`;
 
     // output the file contents to the specified file
-    const outputPath = `${outputDir}/${alias}.ts`;
+    const outputPath = `${outputDir}/${packageName}.ts`;
     writeFileSync(outputPath, importContent);
 
     // log a message to the console
-    console.log(`Created import for ${alias}`);
+    console.log(`Created import for ${packageName}`);
 }
 
 /**
  * Iterate through all deployed contracts and run the `importContract()`
  * function for each one.
- * @param {{ alias: string }[]} contracts the deployed contracts
+ * @param {{ packageName: string }[]} contracts the contracts and their bindings packages
  */
 function importAll(contracts) {
     contracts.forEach(importContract);
@@ -214,6 +212,6 @@ buildAll();
 // 3. deploy all built contracts
 const deployed = deployAll();
 // 4. generate bindings for all deployed contracts
-bindAll(deployed);
+const bound = bindAll(deployed);
 // 5. create a library file importing each bindings package into the frontend
-importAll(deployed);
+importAll(bound);
